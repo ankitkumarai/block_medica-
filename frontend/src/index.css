@@ -1,0 +1,82 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "Inter", "Segoe UI", sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #0f172a;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --primary-50: #eff6ff;
+  --primary-100: #dbeafe;
+  --primary-500: #2563eb;
+  --primary-600: #1d4ed8;
+  --primary-700: #1e40af;
+  --emerald-500: #10b981;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #f8fbff 0%, #f0fdf4 100%);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+@layer utilities {
+  .bg-primary-50 {
+    background-color: var(--primary-50);
+  }
+  .bg-primary-600 {
+    background-color: var(--primary-600);
+  }
+  .bg-primary-700 {
+    background-color: var(--primary-700);
+  }
+  .text-primary-600 {
+    color: var(--primary-600);
+  }
+  .text-primary-700 {
+    color: var(--primary-700);
+  }
+  .shadow-soft {
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+  }
+}
+
+.card {
+  @apply rounded-2xl border border-slate-200 bg-white shadow-soft;
+}
+
+.section-shell {
+  @apply mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-full bg-primary-600 px-5 py-3 font-semibold text-white transition hover:bg-primary-700;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50;
+}
+
+.grid-pattern {
+  background-image: radial-gradient(
+    circle,
+    rgba(14, 165, 233, 0.14) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
