@@ -95,7 +95,7 @@ export default function HomePage() {
                     Featured donor
                   </p>
                   <h4 className="mt-1 text-lg font-bold text-slate-900">
-                    Hon. S. Mohanty
+                    Dr. Manoj Kumar Ratha
                   </h4>
                 </div>
                 <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">
@@ -104,7 +104,7 @@ export default function HomePage() {
               </div>
               <div className="flex justify-center">
                 <img
-                  src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=80"
+                  src="/_DSC9745.JPG.jpeg"
                   alt="Politician donor"
                   className="h-64 w-64 rounded-full border-4 border-sky-100 object-cover shadow-xl shadow-sky-100 sm:h-72 sm:w-72"
                 />
