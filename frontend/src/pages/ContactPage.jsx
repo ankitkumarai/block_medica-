@@ -11,9 +11,14 @@ export default function ContactPage() {
               Get in touch
             </h3>
             <ul className="mt-4 space-y-3 text-slate-600">
-              <li>Email: support@blockhealth.org</li>
-              <li>Phone: +91 98765 43210</li>
-              <li>Location: Block HQ, Odisha</li>
+              <li>Email: mratha1009@gmail.com</li>
+              <li>Phone: 8917497595</li>
+              <li>Instagram: @getacurebbsr</li>
+              <li>Website: Getacure.co.in</li>
+              <li>
+                Address: Main Market Road, Pattapur, Sanakhemundi Block,
+                Ganjam, Odisha - 761013
+              </li>
             </ul>
           </div>
           <form className="card p-6">

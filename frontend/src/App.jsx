@@ -1,4 +1,5 @@
-import { Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import HomePage from "./pages/HomePage";
@@ -16,10 +17,32 @@ import DonorDashboardPage from "./pages/DonorDashboardPage";
 import PatientDashboardPage from "./pages/PatientDashboardPage";
 
 export default function App() {
+  const { pathname, hash } = useLocation();
+  const isMissionLayout =
+    pathname === "/" ||
+    pathname === "/about" ||
+    pathname === "/request" ||
+    pathname === "/patient" ||
+    pathname === "/tracker";
+  const isFullScreenFlow = false;
+
+  useEffect(() => {
+    if (pathname !== "/" || !hash) return;
+
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(hash.slice(1))?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [pathname, hash]);
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className={isFullScreenFlow ? "min-h-screen" : isMissionLayout ? "mission-app min-h-screen" : "min-h-screen bg-slate-50 text-slate-900"}>
       <Navbar />
-      <main className="min-h-[70vh]">
+      <main className={isFullScreenFlow ? "min-h-screen" : "min-h-[70vh]"}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/about" element={<AboutPage />} />
@@ -34,9 +57,10 @@ export default function App() {
           <Route path="/admin" element={<AdminDashboardPage />} />
           <Route path="/donor" element={<DonorDashboardPage />} />
           <Route path="/patient" element={<PatientDashboardPage />} />
+          <Route path="/tracker" element={<PatientDashboardPage />} />
         </Routes>
       </main>
-      <Footer />
+      {!isFullScreenFlow && <Footer />}
     </div>
   );
 }
