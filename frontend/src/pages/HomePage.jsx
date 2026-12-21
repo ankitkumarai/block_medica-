@@ -1,48 +1,48 @@
 import { Plus } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import AboutPage from "./AboutPage";
 import RequestPage from "./RequestPage";
 import PatientDashboardPage from "./PatientDashboardPage";
 
 export default function HomePage() {
+  const { t } = useTranslation();
+
   return (
     <>
       <section id="mission" className="mission-hero">
         <div className="mission-shell">
           <div className="mission-copy">
-            <div className="mission-badge">Local Healthcare Initiative</div>
+            <div className="mission-badge">{t("hero.badge")}</div>
             <h1>
-              Dedicated Medicine Aid for
-              <span>Sanakhemundi Block</span>
+              {t("hero.titleLine1")}
+              <span>{t("hero.titleLine2")}</span>
             </h1>
             <p className="mission-description">
-              We believe healthcare is a basic human right. SanaCare provides
-              critical, life-saving medicines directly to the residents of
-              Sanakhemundi block, Ganjam district, Odisha. Apply today to verify
-              your address eligibility and receive support.
+              {t("hero.description")}
             </p>
 
             <div className="mission-stats">
               <div>
                 <strong>26</strong>
-                <span>Gram Panchayats</span>
+                <span>{t("hero.stat1Label")}</span>
               </div>
               <div>
                 <strong>1,240+</strong>
-                <span>Patients Served</span>
+                <span>{t("hero.stat2Label")}</span>
               </div>
               <div>
                 <strong>100%</strong>
-                <span>Free Delivery</span>
+                <span>{t("hero.stat3Label")}</span>
               </div>
             </div>
 
             <div className="mission-actions">
               <Link to="/#eligibility" className="mission-primary">
-                Apply For Medicine
+                {t("hero.applyBtn")}
               </Link>
               <Link to="/#tracker" className="mission-secondary">
-                Track Existing Request
+                {t("hero.trackBtn")}
               </Link>
             </div>
           </div>

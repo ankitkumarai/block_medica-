@@ -24,16 +24,9 @@ html.sanacare-light .mission-header,
 html.sanacare-light .mission-hero,
 html.sanacare-light .founder-page,
 html.sanacare-light .verification-page,
+html.sanacare-light .tracker-page,
 html.sanacare-light .sanacare-footer {
   color: #183047;
-}
-
-html.sanacare-light .mission-header,
-html.sanacare-light .mission-app,
-html.sanacare-light .mission-hero,
-html.sanacare-light .founder-page,
-html.sanacare-light .verification-page,
-html.sanacare-light .sanacare-footer {
   background: #eef3f5;
 }
 
@@ -45,6 +38,165 @@ html.sanacare-light .mission-header span,
 html.sanacare-light .mission-header button,
 html.sanacare-light .mission-header a {
   color: #183047;
+}
+
+html.sanacare-light .mission-copy h1,
+html.sanacare-light .mission-stats strong,
+html.sanacare-light .founder-heading h1,
+html.sanacare-light .eligibility-page-heading h1,
+html.sanacare-light .verification-card h1,
+html.sanacare-light .tracker-heading h1,
+html.sanacare-light .tracker-table-card h2,
+html.sanacare-light .tracker-request-id,
+html.sanacare-light .sanacare-footer-logo,
+html.sanacare-light .sanacare-footer-office h2 {
+  color: #0f172a;
+}
+
+html.sanacare-light .mission-copy h1 span,
+html.sanacare-light .sanacare-footer-logo span {
+  color: #0d9488;
+}
+
+html.sanacare-light .mission-description,
+html.sanacare-light .mission-stats span,
+html.sanacare-light .founder-heading p,
+html.sanacare-light .eligibility-page-heading p,
+html.sanacare-light .subtitle,
+html.sanacare-light .tracker-heading p,
+html.sanacare-light .sanacare-footer-brand p,
+html.sanacare-light .sanacare-footer-office,
+html.sanacare-light .sanacare-footer-office a,
+html.sanacare-light .sanacare-footer-bottom {
+  color: #475569;
+}
+
+html.sanacare-light .mission-secondary {
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+}
+
+html.sanacare-light .founder-card,
+html.sanacare-light .stepper,
+html.sanacare-light .verification-card,
+html.sanacare-light .tracker-search,
+html.sanacare-light .tracker-table-card {
+  background: #ffffff;
+  border: 1px solid #dbe4ea;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+}
+
+html.sanacare-light .founder-message h2,
+html.sanacare-light .founder-awards,
+html.sanacare-light .step-active .step-label,
+html.sanacare-light .field label {
+  color: #0f172a;
+}
+
+html.sanacare-light .founder-message blockquote,
+html.sanacare-light .founder-contact {
+  color: #475569;
+}
+
+html.sanacare-light .founder-award-heart {
+  color: #e11d48;
+  fill: #e11d48;
+}
+
+html.sanacare-light .stepper::before,
+html.sanacare-light .step-marker {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+html.sanacare-light .step-active .step-marker {
+  background: #ffffff;
+  color: #0891b2;
+}
+
+html.sanacare-light .field input,
+html.sanacare-light .field select,
+html.sanacare-light .field textarea,
+html.sanacare-light .tracker-search-input input,
+html.sanacare-light .eligibility-notice,
+html.sanacare-light .prescription-upload-zone {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+html.sanacare-light .field input::placeholder,
+html.sanacare-light .field textarea::placeholder,
+html.sanacare-light .tracker-search-input input::placeholder,
+html.sanacare-light .field small,
+html.sanacare-light .eligibility-notice p,
+html.sanacare-light .prescription-upload-prompt,
+html.sanacare-light .patient-declaration {
+  color: #475569;
+}
+
+html.sanacare-light .eligibility-notice strong {
+  color: #b45309;
+}
+
+html.sanacare-light .eligibility-back {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+html.sanacare-light .tracker-table {
+  color: #1e293b;
+}
+
+html.sanacare-light .tracker-table th {
+  border-bottom-color: #e2e8f0;
+  color: #475569;
+}
+
+html.sanacare-light .tracker-table td {
+  border-bottom-color: #e2e8f0;
+}
+
+html.sanacare-light .tracker-empty-state {
+  color: #64748b;
+}
+
+html.sanacare-light .tracker-review {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+html.sanacare-light .tracker-modal {
+  background: #ffffff;
+  border-color: #dbe4ea;
+  color: #0f172a;
+}
+
+html.sanacare-light .tracker-modal h3,
+html.sanacare-light .tracker-modal .text-white {
+  color: #0f172a;
+}
+
+html.sanacare-light .tracker-modal .text-slate-400 {
+  color: #64748b;
+}
+
+html.sanacare-light .tracker-modal .border-slate-800,
+html.sanacare-light .tracker-modal .divide-slate-800\/80 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0;
+}
+
+html.sanacare-light .tracker-modal .bg-slate-900\/70,
+html.sanacare-light .tracker-modal .bg-slate-900 {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+html.sanacare-light .sanacare-footer-bottom {
+  border-top-color: #d8e1e5;
 }
 
 .mission-hero {
@@ -566,9 +718,9 @@ body {
 
 .verification-shell {
   width: 100%;
-  max-width: 900px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 70px 0 40px;
+  padding: 70px 24px 40px;
   box-sizing: border-box;
 }
 
@@ -1025,6 +1177,39 @@ body {
   font-size: 13px;
 }
 
+.eligibility-notice-complete {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.eligibility-notice-complete .eligibility-notice-icon {
+  background: #10b981;
+  color: #06231f;
+  font-family: inherit;
+  font-size: 18px;
+}
+
+.eligibility-notice-complete strong {
+  color: #10b981;
+}
+
+.eligibility-notice-complete p {
+  color: #a7f3d0;
+}
+
+html.sanacare-light .eligibility-notice-complete {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: #ecfdf5;
+}
+
+html.sanacare-light .eligibility-notice-complete strong {
+  color: #047857;
+}
+
+html.sanacare-light .eligibility-notice-complete p {
+  color: #065f46;
+}
+
 .eligibility-actions {
   display: flex;
   justify-content: flex-end;
@@ -1110,7 +1295,7 @@ body {
 
 .tracker-shell {
   width: 100%;
-  max-width: 800px;
+  max-width: 1080px;
   margin: 0 auto;
 }
 
@@ -1472,25 +1657,41 @@ body {
 }
 
 .sanacare-footer {
-  background: #080f1a;
-  color: #8995a9;
+  background: linear-gradient(180deg, #080f1a 0%, #050a12 100%);
+  color: #94a3b8;
   font-family: "Segoe UI", Inter, Arial, sans-serif;
-  border-top: 0;
+  border-top: 1px solid rgba(18, 188, 164, 0.22);
 }
 
 .sanacare-footer-inner {
-  min-height: 246px;
   max-width: 1126px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 44% 56%;
-  align-items: center;
+  grid-template-columns: 1.15fr 1fr 1fr;
+  gap: 24px;
+  align-items: stretch;
   box-sizing: border-box;
-  padding: 38px 24px;
+  padding: 48px 24px 40px;
 }
 
 .sanacare-footer-brand {
-  padding-left: 23px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 12px;
+}
+
+.sanacare-footer-brand-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sanacare-footer-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #12bca4;
 }
 
 .sanacare-footer-logo {
@@ -1506,59 +1707,156 @@ body {
 }
 
 .sanacare-footer-brand p {
-  max-width: 290px;
-  margin: 31px 0 0;
-  color: #8995a9;
-  font-size: 17px;
+  max-width: 310px;
+  margin: 16px 0 0;
+  color: #94a3b8;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.sanacare-footer-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.sanacare-footer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #1e293b;
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.sanacare-footer-pill:hover {
+  border-color: #12bca4;
+  color: #12bca4;
+}
+
+.sanacare-footer-card {
+  border-radius: 14px;
+  border: 1px solid #172236;
+  background: rgba(17, 27, 43, 0.72);
+  padding: 22px;
+  box-sizing: border-box;
+  font-size: 14px;
   line-height: 1.55;
 }
 
-.sanacare-footer-office {
-  padding: 0 0 0 6px;
-  color: #8995a9;
-  font-size: 16px;
-  line-height: 1.55;
+.sanacare-footer-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-.sanacare-footer-office h2 {
-  margin: 0 0 16px;
+.sanacare-footer-card h2 {
+  margin: 0;
   color: #f8fafc;
-  font-size: 18px;
-  line-height: 1.2;
+  font-size: 16px;
+  line-height: 1.25;
   font-weight: 800;
 }
 
-.sanacare-footer-office p {
-  margin: 5px 0 0;
+.sanacare-footer-card p {
+  margin: 3px 0 0;
+  color: #94a3b8;
 }
 
-.sanacare-footer-office a {
-  color: #8995a9;
+.sanacare-footer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #1e293b;
+}
+
+.sanacare-footer-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #cbd5e1;
+  font-size: 13px;
   text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.sanacare-footer-meta a:hover {
+  color: #12bca4;
 }
 
 .sanacare-footer-bottom {
-  height: 51px;
+  min-height: 52px;
   border-top: 1px solid #18243a;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #68768c;
-  font-size: 14px;
+  color: #64748b;
+  font-size: 13px;
   text-align: center;
-  padding: 0 20px;
+  padding: 12px 20px;
   box-sizing: border-box;
+}
+
+html.sanacare-light .sanacare-footer {
+  background: linear-gradient(180deg, #e8eff3 0%, #dfe8ee 100%);
+  border-top-color: rgba(13, 148, 136, 0.25);
+}
+
+html.sanacare-light .sanacare-footer-card {
+  background: #ffffff;
+  border-color: #dbe4ea;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+html.sanacare-light .sanacare-footer-card h2 {
+  color: #0f172a;
+}
+
+html.sanacare-light .sanacare-footer-card p {
+  color: #475569;
+}
+
+html.sanacare-light .sanacare-footer-meta {
+  border-top-color: #e2e8f0;
+}
+
+html.sanacare-light .sanacare-footer-meta a {
+  color: #1e293b;
+}
+
+html.sanacare-light .sanacare-footer-meta a:hover {
+  color: #0d9488;
+}
+
+html.sanacare-light .sanacare-footer-pill {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+html.sanacare-light .sanacare-footer-pill:hover {
+  border-color: #0d9488;
+  color: #0d9488;
 }
 
 @media (max-width: 900px) {
   .sanacare-footer-inner {
     grid-template-columns: 1fr;
-    gap: 38px;
+    gap: 20px;
   }
 
-  .sanacare-footer-brand,
-  .sanacare-footer-office {
-    padding-left: 0;
+  .sanacare-footer-brand {
+    padding-right: 0;
   }
 }
 
@@ -1963,4 +2261,17 @@ body {
     height: auto;
     font-size: 8px;
   }
+}
+
+@keyframes toast-shrink {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+.animate-toast-shrink {
+  animation: toast-shrink 4s linear forwards;
 }

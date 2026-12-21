@@ -1,35 +1,57 @@
 import { useEffect, useState } from "react";
 import { Moon, Plus, Sun, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-
-const navigationItems = [
-  { to: "/#mission", label: "Our Mission", className: "text-[#7f8c98] hover:text-slate-100" },
-  {
-    to: "/#founder",
-    label: "Founder's Message",
-    className: "text-[#7f8c98] hover:text-slate-100",
-  },
-  {
-    to: "/#eligibility",
-    label: "Check Eligibility",
-    className:
-      "rounded-lg border border-[#078c90] px-5 py-2.5 text-[#11bfa7] hover:bg-cyan-500/10 hover:shadow-[0_0_16px_rgba(16,185,129,0.12)]",
-  },
-  {
-    to: "/#tracker",
-    label: "Request Tracker",
-    className: "text-[#7f8c98] hover:text-slate-100",
-  },
-];
+import { useTranslation } from "react-i18next";
+import {
+  isAdminAuthenticated,
+  loginAdmin,
+  subscribeToAdminAuth,
+} from "../data/adminAuth";
 
 export default function Navbar() {
+  const { t, i18n } = useTranslation();
+  const navigationItems = [
+    {
+      to: "/#mission",
+      label: t("nav.mission"),
+      className: "text-[#7f8c98] hover:text-slate-100",
+    },
+    {
+      to: "/#founder",
+      label: t("nav.founder"),
+      className: "text-[#7f8c98] hover:text-slate-100",
+    },
+    {
+      to: "/#eligibility",
+      label: t("nav.eligibility"),
+      className:
+        "rounded-lg border border-[#078c90] px-5 py-2.5 text-[#11bfa7] hover:bg-cyan-500/10 hover:shadow-[0_0_16px_rgba(16,185,129,0.12)]",
+    },
+    {
+      to: "/#tracker",
+      label: t("nav.tracker"),
+      className: "text-[#7f8c98] hover:text-slate-100",
+    },
+  ];
+  const currentLang = i18n.language === "or" ? "or" : "en";
+  const switchLanguage = (lang) => {
+    i18n.changeLanguage(lang);
+    localStorage.setItem("preferred-language", lang);
+  };
   const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [adminId, setAdminId] = useState("");
   const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [isAdmin, setIsAdmin] = useState(isAdminAuthenticated);
   const [isLightMode, setIsLightMode] = useState(
     () => localStorage.getItem("sanacare-theme") === "light",
   );
   const navigate = useNavigate();
+
+  useEffect(
+    () => subscribeToAdminAuth(() => setIsAdmin(isAdminAuthenticated())),
+    [],
+  );
 
   useEffect(() => {
     document.documentElement.classList.toggle("sanacare-light", isLightMode);
@@ -40,10 +62,16 @@ export default function Navbar() {
     setShowAdminLogin(false);
     setAdminId("");
     setPassword("");
+    setLoginError("");
   };
 
   const handleLogin = (event) => {
     event.preventDefault();
+    if (!loginAdmin(adminId, password)) {
+      setLoginError(t("nav.invalidCredentials"));
+      return;
+    }
+
     closeModal();
     navigate("/admin");
   };
@@ -64,16 +92,45 @@ export default function Navbar() {
           </span>
         </Link>
 
-        <div className="flex items-center gap-9">
+        <div className="flex items-center gap-6">
           {navigationItems.map((item) => (
             <Link
-              key={item.label}
+              key={item.to}
               to={item.to}
-              className={`whitespace-nowrap text-[16px] font-medium antialiased transition-colors duration-200 ${item.className}`}
+              className={`whitespace-nowrap text-[15px] font-medium antialiased transition-colors duration-200 ${item.className}`}
             >
               {item.label}
             </Link>
           ))}
+
+          <div
+            role="group"
+            aria-label="Language selector"
+            className="flex items-center rounded-lg border border-[#26384c] p-0.5 text-xs font-bold"
+          >
+            <button
+              type="button"
+              onClick={() => switchLanguage("en")}
+              className={`rounded-md px-2.5 py-1 transition ${
+                currentLang === "en"
+                  ? "bg-[#10b8a5] !text-slate-950"
+                  : "text-[#94a3b8] hover:text-white"
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => switchLanguage("or")}
+              className={`rounded-md px-2.5 py-1 transition ${
+                currentLang === "or"
+                  ? "bg-[#10b8a5] !text-slate-950"
+                  : "text-[#94a3b8] hover:text-white"
+              }`}
+            >
+              ଓଡ଼ିଆ
+            </button>
+          </div>
 
           <button
             type="button"
@@ -90,10 +147,16 @@ export default function Navbar() {
 
           <button
             type="button"
-            onClick={() => setShowAdminLogin(true)}
-            className="ml-1 rounded-lg border border-[#26384c] px-5 py-2.5 text-[14px] font-semibold text-[#d6dee7]"
+            onClick={() => {
+              if (isAdmin) {
+                navigate("/admin");
+              } else {
+                setShowAdminLogin(true);
+              }
+            }}
+            className="ml-1 whitespace-nowrap rounded-lg border border-[#26384c] px-4 py-2 text-[14px] font-semibold text-[#d6dee7]"
           >
-            Admin Portal
+            {t("nav.adminPortal")}
           </button>
         </div>
       </nav>
@@ -109,7 +172,7 @@ export default function Navbar() {
           onMouseDown={(event) => event.stopPropagation()}
         >
           <div className="admin-login-header">
-            <h2 id="admin-login-title">Admin Login</h2>
+            <h2 id="admin-login-title">{t("nav.adminLogin")}</h2>
             <button type="button" aria-label="Close admin login" onClick={closeModal}>
               <X />
             </button>
@@ -117,34 +180,43 @@ export default function Navbar() {
 
           <form className="admin-login-form" onSubmit={handleLogin}>
             <div className="admin-login-field">
-              <label htmlFor="admin-id">Admin ID</label>
+              <label htmlFor="admin-id">{t("nav.adminId")}</label>
               <input
                 id="admin-id"
                 value={adminId}
                 onChange={(event) => setAdminId(event.target.value)}
-                placeholder="Enter Admin ID"
+                placeholder={t("nav.adminIdPlaceholder")}
                 autoComplete="username"
               />
             </div>
 
             <div className="admin-login-field">
-              <label htmlFor="admin-password">Password</label>
+              <label htmlFor="admin-password">{t("nav.password")}</label>
               <input
                 id="admin-password"
                 type="password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder="Enter Password"
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setLoginError("");
+                }}
+                placeholder={t("nav.passwordPlaceholder")}
                 autoComplete="current-password"
               />
             </div>
 
+            {loginError && (
+              <p className="mb-4 text-sm font-medium text-red-600" role="alert">
+                {loginError}
+              </p>
+            )}
+
             <div className="admin-login-actions">
               <button type="button" className="admin-login-cancel" onClick={closeModal}>
-                Cancel
+                {t("nav.cancel")}
               </button>
               <button type="submit" className="admin-login-submit">
-                Login
+                {t("nav.login")}
               </button>
             </div>
           </form>

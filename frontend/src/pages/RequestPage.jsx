@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { CloudUpload, FileText, X } from "lucide-react";
 import { Link } from "react-router-dom";
-import { saveTrackedRequest } from "../data/requestTracker";
+import { useTranslation } from "react-i18next";
+import { saveTrackedRequest, submitMedicineRequest } from "../data/requestTracker";
+
+const VALID_PIN_CODES = ["761013", "761010", "761014"];
 
 const gramPanchayats = [
   "Adapada",
@@ -33,6 +36,7 @@ const gramPanchayats = [
 ];
 
 export default function RequestPage() {
+  const { t } = useTranslation();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState({
     state: "Odisha",
@@ -51,12 +55,30 @@ export default function RequestPage() {
     specialNotes: "",
   });
   const [prescriptionFile, setPrescriptionFile] = useState(null);
+  const [prescriptionDataUrl, setPrescriptionDataUrl] = useState("");
   const [prescriptionError, setPrescriptionError] = useState("");
   const [isDraggingPrescription, setIsDraggingPrescription] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    if (name === "postalCode") {
+      const digitsOnly = value.replace(/\D/g, "").slice(0, 6);
+      setForm({ ...form, postalCode: digitsOnly });
+      return;
+    }
+    setForm({ ...form, [name]: value });
+  };
+
+  const readFileAsDataUrl = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () =>
+        resolve(typeof reader.result === "string" ? reader.result : "");
+      reader.onerror = () => reject(new Error("Failed to read file"));
+      reader.readAsDataURL(file);
+    });
 
   const selectPrescription = (file) => {
     if (!file) return;
@@ -64,43 +86,68 @@ export default function RequestPage() {
     const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
     if (!allowedTypes.includes(file.type)) {
       setPrescriptionFile(null);
-      setPrescriptionError("Choose a JPG, PNG, or PDF prescription.");
+      setPrescriptionDataUrl("");
+      setPrescriptionError(t("eligibility.prescriptionTypeError"));
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
       setPrescriptionFile(null);
-      setPrescriptionError("Prescription file must be 5 MB or smaller.");
+      setPrescriptionDataUrl("");
+      setPrescriptionError(t("eligibility.prescriptionSizeError"));
       return;
     }
 
     setPrescriptionFile(file);
     setPrescriptionError("");
     setSubmitMessage("");
+
+    readFileAsDataUrl(file)
+      .then((dataUrl) => setPrescriptionDataUrl(dataUrl))
+      .catch(() => setPrescriptionDataUrl(""));
   };
 
-  const handleMedicalSubmit = (event) => {
+  const handleMedicalSubmit = async (event) => {
     event.preventDefault();
     if (!prescriptionFile) {
-      setPrescriptionError("Upload the doctor's prescription to continue.");
+      setPrescriptionError(t("eligibility.prescriptionRequiredError"));
       return;
     }
 
-    const request = {
-      id: `SC-${Date.now().toString().slice(-6)}`,
-      name: form.patientName.trim(),
-      panchayat: form.gramPanchayat,
-      medicines: form.medicinesRequired.trim(),
-      date: new Date().toISOString().slice(0, 10),
-      status: "PENDING",
-    };
-
+    setIsSubmitting(true);
     try {
-      saveTrackedRequest(request);
-      setSubmitMessage(`Request ${request.id} is saved in this browser session.`);
+      const resolvedPrescriptionUrl =
+        prescriptionDataUrl || (await readFileAsDataUrl(prescriptionFile));
+
+      const request = {
+        id: `SC-${Date.now().toString().slice(-6)}`,
+        state: form.state.trim(),
+        district: form.district.trim(),
+        block: form.block.trim(),
+        name: form.patientName.trim(),
+        age: form.patientAge.trim(),
+        gender: form.gender,
+        phone: form.patientPhone.trim(),
+        panchayat: form.gramPanchayat,
+        postalCode: form.postalCode.trim(),
+        fullAddress: `${form.fullAddress.trim()}, Block: ${form.block.trim()}, District: ${form.district.trim()}, State: ${form.state.trim()}`,
+        caregiver: form.caregiver.trim() || "Not provided",
+        rationCard: form.rationCard.trim() || "Not provided",
+        medicines: form.medicinesRequired.trim(),
+        specialNotes: form.specialNotes.trim() || "None",
+        date: new Date().toISOString().slice(0, 10),
+        status: "PENDING",
+        prescriptionFileName: prescriptionFile.name,
+        prescriptionUrl: resolvedPrescriptionUrl,
+      };
+
+      const { request: saved } = await submitMedicineRequest(request);
+      setSubmitMessage(t("eligibility.savedSuccess", { id: saved.id }));
     } catch (error) {
       console.error("Unable to save the medicine request for tracking.", error);
-      setSubmitMessage("The request could not be saved in this browser. Please try again.");
+      setSubmitMessage(t("eligibility.saveError"));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -109,7 +156,9 @@ export default function RequestPage() {
     form.district.trim().toLowerCase() === "ganjam" &&
     form.block.trim().toLowerCase() === "sanakhemundi" &&
     gramPanchayats.includes(form.gramPanchayat);
-  const hasValidPin = /^\d{6}$/.test(form.postalCode);
+  const hasInvalidPin =
+    form.postalCode.length === 6 && !VALID_PIN_CODES.includes(form.postalCode);
+  const hasValidPin = VALID_PIN_CODES.includes(form.postalCode);
   const hasAddress = form.fullAddress.trim().length > 0;
   const isEligible = isServiceArea && hasValidPin && hasAddress;
 
@@ -117,109 +166,124 @@ export default function RequestPage() {
     <div id="eligibility" className="verification-page">
       <div className="verification-shell">
         <div className="eligibility-page-heading">
-          <h1>Eligibility Checker</h1>
+          <h1>{t("eligibility.title")}</h1>
           <p>
-            Check if you qualify and request medicine support. Free service for residents
+            {t("eligibility.subtitleLine1")}
             <br />
-            of Sanakhemundi Block only.
+            {t("eligibility.subtitleLine2")}
           </p>
         </div>
 
         <nav className={`stepper stepper-step-${step}`} aria-label="Registration progress">
           <div className={`step ${step === 1 ? "step-active" : step > 1 ? "step-complete" : ""}`}>
             <div className="step-marker">{step > 1 ? "✓" : "1"}</div>
-            <div className="step-label">Verification</div>
+            <div className="step-label">{t("eligibility.step1Label")}</div>
           </div>
           <div className={`step ${step === 2 ? "step-active" : step > 2 ? "step-complete" : ""}`}>
             <div className="step-marker">{step > 2 ? "✓" : "2"}</div>
-            <div className="step-label">Patient Info</div>
+            <div className="step-label">{t("eligibility.step2Label")}</div>
           </div>
           <div className={`step ${step === 3 ? "step-active" : ""}`}>
             <div className="step-marker">3</div>
-            <div className="step-label">Medical Details</div>
+            <div className="step-label">{t("eligibility.step3Label")}</div>
           </div>
         </nav>
 
         <section className="verification-card">
           {step === 1 ? (
             <>
-              <h1>Step 1: Address &amp; Block Verification</h1>
-              <p className="subtitle">
-                Verify if your residential address falls within our service area (Sanakhemundi block, Odisha).
-              </p>
+              <h1>{t("eligibility.step1Heading")}</h1>
+              <p className="subtitle">{t("eligibility.step1Sub")}</p>
 
               <form key="address-verification" className="verification-form" onSubmit={(e) => e.preventDefault()}>
             <div className="field">
-              <label htmlFor="state">State <span>*</span></label>
+              <label htmlFor="state">{t("eligibility.state")} <span>*</span></label>
               <input id="state" name="state" value={form.state} onChange={handleChange} />
-              <small>Must belong to Odisha State</small>
+              <small>{t("eligibility.stateHint")}</small>
             </div>
 
             <div className="field">
-              <label htmlFor="district">District <span>*</span></label>
+              <label htmlFor="district">{t("eligibility.district")} <span>*</span></label>
               <input id="district" name="district" value={form.district} onChange={handleChange} />
-              <small>Must belong to Ganjam District</small>
+              <small>{t("eligibility.districtHint")}</small>
             </div>
 
             <div className="field">
-              <label htmlFor="block">Block / Taluk <span>*</span></label>
+              <label htmlFor="block">{t("eligibility.block")} <span>*</span></label>
               <input id="block" name="block" value={form.block} onChange={handleChange} />
-              <small>Must be Sanakhemundi Block</small>
+              <small>{t("eligibility.blockHint")}</small>
             </div>
 
             <div className="field">
-              <label htmlFor="gramPanchayat">Gram Panchayat <span>*</span></label>
+              <label htmlFor="gramPanchayat">{t("eligibility.gramPanchayat")} <span>*</span></label>
               <select id="gramPanchayat" name="gramPanchayat" value={form.gramPanchayat} onChange={handleChange}>
-                <option value="">-- Select Gram Panchayat --</option>
+                <option value="">{t("eligibility.selectGramPanchayat")}</option>
                 {gramPanchayats.map((gramPanchayat) => (
                   <option key={gramPanchayat} value={gramPanchayat}>
                     {gramPanchayat}
                   </option>
                 ))}
               </select>
-              <small>Select your local Gram Panchayat</small>
+              <small>{t("eligibility.gramPanchayatHint")}</small>
             </div>
 
             <div className="field field-full">
-              <label htmlFor="postalCode">Postal PIN Code <span>*</span></label>
+              <label htmlFor="postalCode">{t("eligibility.postalCode")} <span>*</span></label>
               <input
                 id="postalCode"
                 name="postalCode"
                 inputMode="numeric"
                 maxLength="6"
-                placeholder="e.g. 761013"
+                placeholder={t("eligibility.postalCodePlaceholder")}
                 value={form.postalCode}
                 onChange={handleChange}
+                className={hasInvalidPin ? "!border-red-500 focus:!border-red-500" : ""}
               />
-              <small>Valid PIN code: e.g., 761013, 761010, 761014</small>
+              {hasInvalidPin ? (
+                <p className="mt-2 text-sm font-medium text-red-500" role="alert">
+                  {t("eligibility.invalidPinError")}
+                </p>
+              ) : (
+                <small>{t("eligibility.postalCodeHint")}</small>
+              )}
             </div>
 
             <div className="field field-full field-address">
-              <label htmlFor="fullAddress">Full Residential Address <span>*</span></label>
+              <label htmlFor="fullAddress">{t("eligibility.fullAddress")} <span>*</span></label>
               <textarea
                 id="fullAddress"
                 name="fullAddress"
-                placeholder="Enter your full village name, ward number, landmark, and house details..."
+                placeholder={t("eligibility.fullAddressPlaceholder")}
                 value={form.fullAddress}
                 onChange={handleChange}
               />
             </div>
               </form>
 
-              <div className="eligibility-notice">
-                <div className="eligibility-notice-icon">i</div>
+              <div
+                className={`eligibility-notice ${
+                  isEligible ? "eligibility-notice-complete" : ""
+                }`}
+              >
+                <div className="eligibility-notice-icon">
+                  {isEligible ? "✓" : "i"}
+                </div>
                 <div>
                   <strong>
                     {isEligible
-                      ? "Address details complete"
-                      : isServiceArea || !form.gramPanchayat
-                        ? "Checking Address Eligibility..."
-                        : "Address outside service area"}
+                      ? t("eligibility.noticeCompleteTitle")
+                      : hasInvalidPin
+                        ? t("eligibility.noticeInvalidPinTitle")
+                        : isServiceArea || !form.gramPanchayat
+                          ? t("eligibility.noticeCheckingTitle")
+                          : t("eligibility.noticeOutsideTitle")}
                   </strong>
                   <p>
                     {isEligible
-                      ? "Your address matches the Sanakhemundi service area. You may continue."
-                      : "Complete all fields with an Odisha, Ganjam, Sanakhemundi address, a six-digit PIN code, and your full residential address."}
+                      ? t("eligibility.noticeCompleteDesc")
+                      : hasInvalidPin
+                        ? t("eligibility.noticeInvalidPinDesc")
+                        : t("eligibility.noticeDefaultDesc")}
                   </p>
                 </div>
               </div>
@@ -231,17 +295,15 @@ export default function RequestPage() {
                     className="eligibility-next"
                     onClick={() => setStep(2)}
                   >
-                    Next Step
+                    {t("eligibility.nextStep")}
                   </button>
                 </div>
               )}
             </>
           ) : step === 2 ? (
             <>
-              <h1>Step 2: Patient Information</h1>
-              <p className="subtitle">
-                Enter the details of the patient who needs medicine. Ensure all details are accurate.
-              </p>
+              <h1>{t("eligibility.step2Heading")}</h1>
+              <p className="subtitle">{t("eligibility.step2Sub")}</p>
               <form
                 key="patient-information"
                 className="verification-form patient-info-form"
@@ -251,18 +313,18 @@ export default function RequestPage() {
                 }}
               >
                 <div className="field patient-name-field">
-                  <label htmlFor="patientName">Patient&apos;s Full Name <span>*</span></label>
+                  <label htmlFor="patientName">{t("eligibility.patientName")} <span>*</span></label>
                   <input
                     id="patientName"
                     name="patientName"
                     value={form.patientName}
                     onChange={handleChange}
-                    placeholder="Enter patient full name"
+                    placeholder={t("eligibility.patientNamePlaceholder")}
                     required
                   />
                 </div>
                 <div className="field patient-age-field">
-                  <label htmlFor="patientAge">Patient&apos;s Age <span>*</span></label>
+                  <label htmlFor="patientAge">{t("eligibility.patientAge")} <span>*</span></label>
                   <input
                     id="patientAge"
                     name="patientAge"
@@ -271,12 +333,12 @@ export default function RequestPage() {
                     max="120"
                     value={form.patientAge}
                     onChange={handleChange}
-                    placeholder="Age"
+                    placeholder={t("eligibility.patientAgePlaceholder")}
                     required
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="gender">Gender <span>*</span></label>
+                  <label htmlFor="gender">{t("eligibility.gender")} <span>*</span></label>
                   <select
                     id="gender"
                     name="gender"
@@ -284,14 +346,14 @@ export default function RequestPage() {
                     onChange={handleChange}
                     required
                   >
-                    <option value="">Select gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
+                    <option value="">{t("eligibility.selectGender")}</option>
+                    <option value="Male">{t("eligibility.male")}</option>
+                    <option value="Female">{t("eligibility.female")}</option>
+                    <option value="Other">{t("eligibility.other")}</option>
                   </select>
                 </div>
                 <div className="field">
-                  <label htmlFor="patientPhone">Contact Mobile Number <span>*</span></label>
+                  <label htmlFor="patientPhone">{t("eligibility.contactPhone")} <span>*</span></label>
                   <input
                     id="patientPhone"
                     name="patientPhone"
@@ -301,28 +363,28 @@ export default function RequestPage() {
                     maxLength="10"
                     value={form.patientPhone}
                     onChange={handleChange}
-                    placeholder="10-digit mobile number"
+                    placeholder={t("eligibility.contactPhonePlaceholder")}
                     required
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="caregiver">Caregiver Name / Relation (Optional)</label>
+                  <label htmlFor="caregiver">{t("eligibility.caregiver")}</label>
                   <input
                     id="caregiver"
                     name="caregiver"
                     value={form.caregiver}
                     onChange={handleChange}
-                    placeholder="Caregiver name / relation"
+                    placeholder={t("eligibility.caregiverPlaceholder")}
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="rationCard">Ration Card Number / BPL ID (Optional)</label>
+                  <label htmlFor="rationCard">{t("eligibility.rationCard")}</label>
                   <input
                     id="rationCard"
                     name="rationCard"
                     value={form.rationCard}
                     onChange={handleChange}
-                    placeholder="Ration card number / BPL ID"
+                    placeholder={t("eligibility.rationCardPlaceholder")}
                   />
                 </div>
                 <div className="patient-info-actions">
@@ -331,39 +393,37 @@ export default function RequestPage() {
                     className="eligibility-back"
                     onClick={() => setStep(1)}
                   >
-                    Back
+                    {t("eligibility.back")}
                   </button>
                   <button type="submit" className="eligibility-next">
-                    Next Step
+                    {t("eligibility.nextStep")}
                   </button>
                 </div>
               </form>
             </>
           ) : (
             <>
-              <h1>Step 3: Medical Details &amp; Prescription</h1>
-              <p className="subtitle">
-                Provide the list of medicines required and upload a valid medical prescription.
-              </p>
+              <h1>{t("eligibility.step3Heading")}</h1>
+              <p className="subtitle">{t("eligibility.step3Sub")}</p>
               <form
                 key="medical-details"
                 className="verification-form medical-details-form"
                 onSubmit={handleMedicalSubmit}
               >
                 <div className="field field-full medical-medicines">
-                  <label htmlFor="medicinesRequired">Medicines Required <span>*</span></label>
+                  <label htmlFor="medicinesRequired">{t("eligibility.medicinesRequired")} <span>*</span></label>
                   <textarea
                     id="medicinesRequired"
                     name="medicinesRequired"
                     value={form.medicinesRequired}
                     onChange={handleChange}
-                    placeholder={"List the medicine names and dosage clearly. Example:\n1. Metformin 500mg - 30 Tablets\n2. Amlodipine 5mg - 15 Tablets"}
+                    placeholder={t("eligibility.medicinesPlaceholder")}
                     required
                   />
                 </div>
 
                 <div className="field field-full">
-                  <label htmlFor="prescriptionFile">Upload Doctor&apos;s Prescription <span>*</span></label>
+                  <label htmlFor="prescriptionFile">{t("eligibility.uploadPrescription")} <span>*</span></label>
                   <label
                     className={`prescription-upload-zone ${isDraggingPrescription ? "prescription-upload-dragging" : ""}`}
                     htmlFor="prescriptionFile"
@@ -396,6 +456,7 @@ export default function RequestPage() {
                           onClick={(event) => {
                             event.preventDefault();
                             setPrescriptionFile(null);
+                            setPrescriptionDataUrl("");
                             setPrescriptionError("");
                             const input = document.getElementById("prescriptionFile");
                             if (input) input.value = "";
@@ -408,9 +469,9 @@ export default function RequestPage() {
                       <>
                         <CloudUpload className="prescription-upload-icon" aria-hidden="true" />
                         <span className="prescription-upload-prompt">
-                          Drag &amp; drop prescription here, or <span>browse files</span>
+                          {t("eligibility.dragDrop")} <span>{t("eligibility.browseFiles")}</span>
                         </span>
-                        <small>Supported formats: JPG, PNG, PDF (Max 5MB)</small>
+                        <small>{t("eligibility.supportedFormats")}</small>
                       </>
                     )}
                   </label>
@@ -420,13 +481,13 @@ export default function RequestPage() {
                 </div>
 
                 <div className="field field-full">
-                  <label htmlFor="specialNotes">Special Notes / Medical History (Optional)</label>
+                  <label htmlFor="specialNotes">{t("eligibility.specialNotes")}</label>
                   <textarea
                     id="specialNotes"
                     name="specialNotes"
                     value={form.specialNotes}
                     onChange={handleChange}
-                    placeholder="Any special instructions or critical conditions we should be aware of..."
+                    placeholder={t("eligibility.specialNotesPlaceholder")}
                   />
                 </div>
 
@@ -437,8 +498,7 @@ export default function RequestPage() {
                     required
                   />
                   <span>
-                    I hereby declare that the patient is a resident of Sanakhemundi Block and all
-                    information, including the uploaded prescription, is genuine and correct.
+                    {t("eligibility.declaration")}
                     <b> *</b>
                   </span>
                 </label>
@@ -446,10 +506,10 @@ export default function RequestPage() {
                 {submitMessage && (
                   <p className="medical-submit-message" role="status">
                     {submitMessage}
-                    {submitMessage.startsWith("Request ") && (
+                    {submitMessage.includes("SC-") && (
                       <>
                         {" "}
-                        <Link to="/#tracker">Track request</Link>
+                        <Link to="/#tracker">{t("eligibility.trackRequestLink")}</Link>
                       </>
                     )}
                   </p>
@@ -461,10 +521,14 @@ export default function RequestPage() {
                     className="eligibility-back"
                     onClick={() => setStep(2)}
                   >
-                    Back
+                    {t("eligibility.back")}
                   </button>
-                  <button type="submit" className="medical-submit-button">
-                    Submit Help Request
+                  <button
+                    type="submit"
+                    className="medical-submit-button"
+                    disabled={isSubmitting}
+                  >
+                    {t("eligibility.submitHelpRequest")}
                   </button>
                 </div>
               </form>

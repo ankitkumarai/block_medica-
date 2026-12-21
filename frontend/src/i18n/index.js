@@ -10,7 +10,8 @@ const resources = {
   or: { translation: or },
 };
 
-const savedLang = localStorage.getItem("preferred-language") || "en";
+const saved = localStorage.getItem("preferred-language");
+const savedLang = saved === "or" ? "or" : "en";
 
 i18n.use(initReactI18next).init({
   resources,
